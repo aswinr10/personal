@@ -1,447 +1,308 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Simple MR Budget</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Monthly Budget Planner</title>
 <style>
-:root{--red:#d71920;--ink:#20232b;--muted:#737985;--line:#eceef2;--bg:#f7f8fa;--green:#16864b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
-button,input{font:inherit}button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;cursor:pointer}
-.app{max-width:1100px;margin:auto;padding:18px}.header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-h1{font-size:25px;margin:0;color:var(--red)}h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tab{background:#fff;color:#444;border:1px solid var(--line)}.tab.active,.primary{background:var(--red);color:white}
-.panel,.metric{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;margin:12px 0;box-shadow:0 3px 12px #17203308}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.metric small{display:block;color:var(--muted)}.metric strong{font-size:21px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:5px;margin:10px 0}.field label{font-size:13px;color:var(--muted)}
-input{width:100%;border:1px solid #dfe2e8;border-radius:9px;padding:11px;background:white}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.secondary{background:#fff0f1;color:var(--red)}.danger{background:#fff0f0;color:#b4232b}
-.hidden{display:none!important}.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
-.route-stop{display:flex;gap:8px;margin:8px 0;align-items:center}.route-stop input{flex:1;min-width:0}.stop-no{background:#fff0f1;color:var(--red);border-radius:20px;padding:6px 10px}
-#routeMap{height:270px;border-radius:12px;border:1px solid var(--line);margin-top:12px}
-.notice{padding:10px;border-radius:10px;background:#fff8e8;color:#785400;font-size:12px;margin-top:10px}
-table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted)}
-.positive{color:var(--green)}.negative{color:var(--red)}.empty{padding:15px;text-align:center;color:var(--muted)}
-.doctor-result{background:#fff;border:1px solid #f2b8bb;border-left:5px solid var(--red);border-radius:12px;padding:12px 14px;margin:10px 0;box-shadow:0 2px 8px #17203308}.doctor-result-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.doctor-result-title{font-size:15px;font-weight:750;line-height:1.3}.available-tag{background:var(--red);color:#fff;border-radius:20px;padding:4px 9px;font-size:10px;font-weight:800;letter-spacing:.5px;white-space:nowrap}.doctor-result .muted{font-size:11px;line-height:1.45;margin-top:3px}.doctor-result .actions{margin-top:8px}.doctor-result .actions button{padding:8px 10px;font-size:12px}
-@media(max-width:650px){.app{padding:12px}.metrics{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.header{align-items:flex-start}.metric strong{font-size:18px}}
-@media print{body{background:#fff}.no-print{display:none!important}.app{padding:0}.panel,.metric{box-shadow:none;border:0;padding:5px}.hidden{display:none!important}#printReport{display:block!important}}
+:root{--red:#d71920;--red2:#ef4444;--ink:#20232b;--muted:#737985;--line:#eceef2;--bg:#f7f8fa;--green:#159653;--softred:#fff0f1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 15px;font-weight:650}
+.app{display:grid;grid-template-columns:235px 1fr;min-height:100vh}.side{background:#fff;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:8px}
+.brand{font-size:20px;font-weight:850;line-height:1.1;margin:0 8px 28px;color:var(--red)}.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500;margin-top:8px}
+.nav{background:transparent;text-align:left;color:#454a54;padding:12px 14px}.nav.active,.nav:hover{background:var(--softred);color:var(--red)}.side-note{margin-top:auto;background:linear-gradient(145deg,#fff0f1,#ffe0e2);padding:18px;border-radius:16px;color:#8f171c;font-weight:700}
+main{padding:28px;max-width:1600px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.top h1{font-size:27px;margin:0}.sub{color:var(--muted);margin-top:3px}.month{border:1px solid var(--line);border-radius:10px;padding:10px;background:white}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:18px}.card,.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:18px;box-shadow:0 3px 12px #17203308}
+.metric{display:flex;align-items:center;gap:12px}.ico{width:43px;height:43px;border-radius:13px;background:var(--softred);display:grid;place-items:center;color:var(--red);font-size:20px}.metric label{display:block;color:var(--muted);font-size:13px}.metric strong{font-size:23px}
+.grid-main{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}.panel h2{font-size:17px;margin:0 0 15px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.red{background:var(--red);color:white}.light{background:#fff0f1;color:var(--red)}.muted{color:var(--muted)}.rowline{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.rowline:last-child{border:0}.bar{height:9px;border-radius:10px;background:#f0f1f4;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:var(--red);border-radius:10px}.suggest{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}.suggest:last-child{border:0}.section{margin-top:17px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:580px}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:650}.tag{font-size:11px;background:#f2f3f5;padding:4px 8px;border-radius:20px}.positive{color:var(--green)}.negative{color:var(--red)}
+.hidden{display:none!important}.modal-back{position:fixed;inset:0;background:#10131b66;display:grid;place-items:center;padding:16px;z-index:5}.modal{width:min(480px,100%);background:#fff;border-radius:18px;padding:22px;box-shadow:0 20px 60px #0003}.modal h2{margin:0 0 16px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:13px;color:var(--muted)}.field input,.field select{width:100%;border:1px solid #dfe2e8;border-radius:10px;padding:11px;background:white}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.empty{color:var(--muted);padding:18px 0;text-align:center}.goal{margin:12px 0}.goal-head{display:flex;justify-content:space-between;font-size:13px}.pill{border:1px solid var(--line);padding:6px 10px;border-radius:20px;background:#fff;color:var(--muted);font-size:12px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,1fr)}.grid-main{grid-template-columns:1fr}}
+@media print{body{background:#fff!important;color:#111!important}.side,.top,.no-print,#modal{display:none!important}.app{display:block!important;min-height:0!important}main{padding:0!important;max-width:none!important;width:100%!important}main>section{display:none!important}#reports{display:block!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}#reportContent .table-wrap{overflow:visible!important}#reportContent table{min-width:0!important;width:100%!important}#reportContent th,#reportContent td{font-size:10px!important;padding:6px 4px!important;color:#111!important}#reportContent .rowline{break-inside:avoid}#reportContent h3{margin:18px 0 8px}#reportContent .report-meta{color:#555!important;font-size:11px}button{display:none!important}}
+@media(max-width:700px){.app{grid-template-columns:1fr}.side{position:static;padding:12px;display:flex;flex-direction:row;overflow:auto;border-right:0;border-bottom:1px solid var(--line)}.brand{display:none}.nav{white-space:nowrap;padding:10px}.side-note{display:none}main{padding:16px}.top{align-items:flex-start;flex-direction:column}.cards{gap:9px}.card{padding:13px}.metric strong{font-size:18px}.two{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 </head>
 <body>
 <div class="app">
-  <div class="header">
-    <div><h1>My MR Budget</h1><div class="muted">Income · Expenses · Daily Work Plan</div></div>
-    <div class="field" style="min-width:155px;margin:0"><label>Report month</label><input id="month" type="month"></div>
-  </div>
-  <div class="tabs no-print">
-    <button class="tab active" data-tab="home">Overview</button>
-    <button class="tab" data-tab="income">Income</button>
-    <button class="tab" data-tab="expense">Expense</button>
-    <button class="tab" data-tab="daily">Daily Work Plan</button>
-    <button class="tab" data-tab="survey">Doctor / Clinic Survey</button>
-    <button class="tab" data-tab="doctorSearch">Search for Doctors</button>
-    <button class="tab" data-tab="download">Download</button>
-  </div>
-
-  <section id="home">
-    <div class="metrics">
-      <div class="metric"><small>Monthly Income</small><strong id="sumIncome">₹0</strong></div>
-      <div class="metric"><small>Monthly Expenses</small><strong id="sumExpense">₹0</strong></div>
-      <div class="metric"><small>Balance</small><strong id="sumBalance">₹0</strong></div>
+<aside class="side">
+  <div class="brand">↗ Monthly Budget Planner<small>PLAN • TRACK • ACHIEVE</small></div>
+  <button class="nav active" data-view="dashboard">▦ Dashboard</button>
+  <button class="nav" data-view="transactions">⇄ Transactions</button>
+  <button class="nav" data-view="income">＋ Income</button>
+  <button class="nav" data-view="expenses">− Expenses</button>
+  <button class="nav" data-view="accounts">▣ Bank Accounts</button>
+  <button class="nav" data-view="mr">⌖ MR Expenses</button>
+  <button class="nav" data-view="daily">▣ Daily Work Plan</button>
+  <button class="nav" data-view="goals">◎ Goals & Savings</button>
+  <button class="nav" data-view="budget">▤ Budget Planner</button>
+  <button class="nav" data-view="reports">▥ Reports</button>
+  <div class="side-note">Small steps today.<br>Better finances tomorrow.</div>
+</aside>
+<main>
+  <div class="top"><div><h1 id="pageTitle">Welcome back 👋</h1><div class="sub">Your money, clearly planned.</div></div><input class="month" id="month" type="month"></div>
+  <section id="dashboard">
+    <div class="cards">
+      <div class="card metric"><div class="ico">₹</div><div><label>Monthly Income</label><strong id="incomeTotal">₹0</strong></div></div>
+      <div class="card metric"><div class="ico">↘</div><div><label>Total Expenses</label><strong id="expenseTotal">₹0</strong></div></div>
+      <div class="card metric"><div class="ico">◈</div><div><label>Remaining Balance</label><strong id="balanceTotal">₹0</strong></div></div>
+      <div class="card metric"><div class="ico">◎</div><div><label>Savings Progress</label><strong id="savingTotal">₹0</strong></div></div>
     </div>
-    <div class="panel"><h2>Monthly Summary</h2><div id="summary"></div></div>
-    <div class="panel"><h2>Recent Income & Expenses</h2><div id="recent"></div></div>
-    <div class="panel"><h2>Daily Work Summary</h2><div id="dailySummary"></div></div>
-  </section>
-
-  <section id="income" class="hidden">
-    <div class="panel">
-      <h2>Add Income</h2>
-      <div class="grid">
-        <div class="field"><label>Date</label><input type="date" id="incomeDate"></div>
-        <div class="field"><label>Income type</label><input id="incomeCategory" placeholder="Salary, Incentive, TA/DA"></div>
-        <div class="field"><label>Amount (₹)</label><input type="number" min="0" step="0.01" id="incomeAmount"></div>
-        <div class="field"><label>Description (optional)</label><input id="incomeDesc" placeholder="Optional details"></div>
+    <div class="panel section" style="border-color:#f2c5c7;background:#fffafa">
+      <div class="panel-head"><h2>⚡ Quick Daily Expense</h2><span class="pill">Add spending instantly</span></div>
+      <div class="two">
+        <div class="field"><label>What did you spend on?</label><input id="quickDesc" placeholder="e.g. Eggs, tea, groceries"></div>
+        <div class="field"><label>Amount (₹)</label><input id="quickAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount"></div>
+        <div class="field"><label>Category</label><select id="quickCategory"><option>Food & Dining</option><option>Travel</option><option>Petrol / Fuel</option><option>Shopping</option><option>Medical</option><option>Utilities</option><option>Family</option><option>Other</option></select></div>
+        <div class="field"><label>Pay from account</label><select id="quickAccount"><option value="">Add a bank account first</option></select></div>
       </div>
-      <div class="actions"><button class="primary" onclick="addIncome()">Save Income</button></div>
+      <div class="actions"><button class="red" onclick="saveQuickExpense()">− Add Expense Now</button></div>
+      <div class="muted" style="font-size:12px">The selected account balance will reduce immediately.</div>
     </div>
-    <div class="panel"><h2>Income Entries</h2><div id="incomeList"></div></div>
-  </section>
-
-  <section id="expense" class="hidden">
-    <div class="panel">
-      <h2>Add Expense</h2>
-      <div class="grid">
-        <div class="field"><label>Date</label><input type="date" id="expenseDate"></div>
-        <div class="field"><label>Category</label><input id="expenseCategory" placeholder="Petrol, Food, Rent..."></div>
-        <div class="field"><label>Amount (₹)</label><input type="number" min="0" step="0.01" id="expenseAmount"></div>
-        <div class="field"><label>Description (optional)</label><input id="expenseDesc" placeholder="Optional details"></div>
-      </div>
-      <div class="actions"><button class="primary" onclick="addExpense()">Save Expense</button></div>
+    <div class="grid-main section">
+      <div class="panel"><div class="panel-head"><h2>My Bank Balances</h2><button class="light" onclick="nav('accounts')">Manage Accounts</button></div><div id="dashboardAccounts"></div></div>
+      <div class="panel"><h2>
+        Today's spending</h2><div id="todaySpending"></div></div>
     </div>
-    <div class="panel"><h2>Expense Entries</h2><div id="expenseList"></div></div>
-  </section>
-
-  <section id="daily" class="hidden">
-    <div class="panel">
-      <h2>Plan Today's Work</h2>
-      <div class="grid">
-        <div class="field"><label>Work date</label><input type="date" id="workDate"></div>
-        <div class="field"><label>Company petrol allowance (₹ per planned km)</label><input type="number" min="0" step="0.01" id="perKmAllowance" placeholder="e.g. 3.50"></div>
-        <div class="field"><label>Daily DA allowance (₹)</label><input type="number" min="0" step="0.01" id="daAmount" placeholder="e.g. 250"></div>
-        <div class="field"><label>Vehicle mileage (km/litre)</label><input type="number" min="0" step="0.1" id="mileage" placeholder="e.g. 40"></div>
-        <div class="field"><label>Actual petrol price (₹/litre)</label><input type="number" min="0" step="0.01" id="fuelPrice" placeholder="e.g. 105"></div>
-      </div>
-      <div class="panel" style="background:#fffafa;border-style:dashed">
-        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h2 style="margin:0">Route stops</h2><button class="secondary" onclick="addStop()">+ Add stop</button></div>
-        <p class="muted">Enter places in order. The map calculates estimated road distance. No live GPS tracking.</p>
-        <div id="stops"></div>
-        <div class="actions"><button class="primary" onclick="calculateRoute()">Calculate planned route</button><button class="secondary" onclick="openMaps()">Open Google Maps</button></div>
-        <div id="routeStatus" class="muted">Add at least two places.</div><div id="routeMap"></div>
-      </div>
-      <h2>Distance & actual daily expenses</h2>
-      <div class="grid">
-        <div class="field"><label>Planned distance from headquarters (km)</label><input type="number" min="0" step="0.1" id="plannedKm" placeholder="From route calculation"></div>
-        <div class="field"><label>Actual distance driven from home (km)</label><input type="number" min="0" step="0.1" id="actualKm" placeholder="Enter odometer / actual km"></div>
-        <div class="field"><label>Actual food expense (₹)</label><input type="number" min="0" step="0.01" id="foodCost" value="0"></div>
-        <div class="field"><label>Actual parking / toll (₹)</label><input type="number" min="0" step="0.01" id="tollCost" value="0"></div>
-        <div class="field"><label>Other actual expense (₹)</label><input type="number" min="0" step="0.01" id="otherCost" value="0"></div>
-      </div>
-      <div class="metrics">
-        <div class="metric"><small>Petrol allowance (planned km × ₹/km)</small><strong id="petrolAllowanceTotal">₹0</strong></div>
-        <div class="metric"><small>Daily DA allowance</small><strong id="dailyDA">₹0</strong></div>
-        <div class="metric"><small>Total daily allowance</small><strong id="totalAllowance">₹0</strong></div>
-        <div class="metric"><small>Actual petrol expense</small><strong id="actualFuelCost">₹0</strong></div>
-        <div class="metric"><small>Actual total expenses</small><strong id="actualCost">₹0</strong></div>
-        <div class="metric"><small>Daily profit / loss balance</small><strong id="dayResult">₹0</strong></div>
-      </div>
-      <div class="muted" id="costNote">Petrol allowance = planned km from headquarters × company ₹/km rate. Actual petrol expense = actual km from home ÷ vehicle mileage × petrol price per litre. Daily balance = petrol allowance + DA − actual petrol, food, parking/toll and other expenses.</div>
-      <div class="field"><label>Notes (optional)</label><input id="workNotes" placeholder="Extra visit, route change, etc."></div>
-      <div class="actions"><button class="primary" onclick="saveWork()">Save Daily Work</button><button class="secondary" onclick="clearWork()">Clear form</button></div>
-    </div>
-
-    <div class="panel">
-      <h2>Today's Visit Plan & WhatsApp Message</h2>
-      <p class="muted">Survey list-ൽ save ചെയ്ത ഡോക്ടർമാരെയും ക്ലിനിക്കുകളെയും ഇവിടെ ചേർക്കാം. സന്ദർശനക്രമം അനുസരിച്ച് ലിസ്റ്റ് തയ്യാറാക്കി WhatsApp-ൽ കോപ്പി ചെയ്യാം.</p>
-      <div class="grid">
-        <div class="field"><label>Plan date</label><input type="date" id="visitPlanDate"></div>
-        <div class="field"><label>Company group-ൽ അയക്കേണ്ട സമയം (optional)</label><input type="time" id="planSendTime" value="09:00"></div>
-      </div>
-      <div class="field"><label>Today's route / visit list</label><div id="todayVisitList"></div></div>
-      <div class="actions">
-        <button class="secondary" onclick="copyWhatsAppPlan()">Copy WhatsApp Plan</button>
-        <button class="danger" onclick="clearTodayVisits()">Clear Today's List</button>
-      </div>
-      <div class="muted" id="whatsappStatus"></div>
-    </div>
-    <div class="panel"><h2>Saved Daily Work Records</h2><div id="workHistory"></div></div>
-  </section>
-
-
-
-  <section id="survey" class="hidden">
-    <div class="panel">
-      <h2>Add Doctor / Clinic / Hospital</h2>
-      <p class="muted">ഡോക്ടറുടെ പേര്, ഏരിയ, consultation days, working hours എന്നിവ നൽകി സേവ് ചെയ്യുക. കൃത്യമായ availability search ലഭിക്കാൻ ഈ വിവരങ്ങൾ ആവശ്യമാണ്.</p>
-      <div class="grid">
-        <div class="field"><label>Area / Location name *</label><input id="surveyArea" placeholder="e.g. Kalpetta"></div>
-        <div class="field"><label>Doctor name *</label><input id="surveyDoctor" placeholder="Doctor name"></div>
-        <div class="field"><label>Specialty</label><input id="surveySpecialty" list="specialtyOptions" placeholder="General / Ortho / Physician / Surgeon..."><datalist id="specialtyOptions"><option>General Physician</option><option>Orthopaedics</option><option>Paediatrics</option><option>Gynaecology</option><option>General Surgeon</option><option>Dermatology</option><option>ENT</option><option>Cardiology</option><option>Ophthalmology</option><option>Dental</option><option>Other</option></datalist></div>
-        <div class="field"><label>Hospital / Clinic name</label><input id="surveyFacility" placeholder="Hospital or clinic name"></div>
-        <div class="field"><label>Full address / landmark</label><input id="surveyAddress" placeholder="Building, road, area"></div>
-        <div class="field"><label>Booking / Reception phone</label><input id="surveyPhone" type="tel" placeholder="Phone number"></div>
-        <div class="field" style="grid-column:1/-1"><label>Consultation days (select any) *</label>
-          <div class="actions" style="gap:12px;flex-wrap:wrap">
-            <label><input type="checkbox" class="survey-day" value="Monday"> Monday</label>
-            <label><input type="checkbox" class="survey-day" value="Tuesday"> Tuesday</label>
-            <label><input type="checkbox" class="survey-day" value="Wednesday"> Wednesday</label>
-            <label><input type="checkbox" class="survey-day" value="Thursday"> Thursday</label>
-            <label><input type="checkbox" class="survey-day" value="Friday"> Friday</label>
-            <label><input type="checkbox" class="survey-day" value="Saturday"> Saturday</label>
-            <label><input type="checkbox" class="survey-day" value="Sunday"> Sunday</label>
-          </div>
+    <div class="grid-main">
+      <div class="panel">
+        <div class="panel-head"><h2>Monthly Overview</h2><button class="red" onclick="openModal('income')">＋ Add Income</button></div>
+        <div class="two">
+          <div><div class="muted">Income allocation</div><div id="allocation"></div></div>
+          <div><div class="muted">Budget health</div><h2 id="health" style="font-size:25px;margin:8px 0">—</h2><div class="sub">Income minus recorded expenses</div><div class="bar"><span id="healthBar" style="width:0%"></span></div></div>
         </div>
-        <div class="field"><label>Consultation from *</label><input id="surveyStart" type="time"></div>
-        <div class="field"><label>Consultation until *</label><input id="surveyEnd" type="time"></div>
-        <div class="field"><label>Break starts (optional)</label><input id="surveyBreakStart" type="time"></div>
-        <div class="field"><label>Break ends (optional)</label><input id="surveyBreakEnd" type="time"></div>
-        <div class="field"><label>Specific visiting time from (optional)</label><input id="surveySpecificStart" type="time"></div>
-        <div class="field"><label>Specific visiting time until (optional)</label><input id="surveySpecificEnd" type="time"></div>
-        <div class="field"><label>Map latitude (optional)</label><input id="surveyLat" type="number" step="any" placeholder="Latitude"></div>
-        <div class="field"><label>Map longitude (optional)</label><input id="surveyLon" type="number" step="any" placeholder="Longitude"></div>
+        <div class="section"><h2>Recent Transactions</h2><div id="recent"></div></div>
       </div>
-      <div class="field"><label>Notes (optional)</label><input id="surveyNotes" placeholder="Appointment details, room number, etc."></div>
-      <div class="actions">
-        <button class="secondary" onclick="captureSurveyCurrentLocation()">Use my current phone location</button>
-        <button class="secondary" onclick="pinSurveyLocation()">Find / Pin from address</button>
-        <button class="primary" onclick="saveSurveyEntry()">Save Doctor / Location</button>
-        <button class="secondary" onclick="clearSurveyForm()">Clear</button>
-      </div>
-      <div class="muted" id="surveyStatus"></div>
-      <div class="notice">ഡോക്ടർ/ക്ലിനിക്കിന്റെ സ്ഥലത്ത് നിൽക്കുമ്പോൾ “Use my current phone location” അമർത്തുക. ഫോൺ location permission ചോദിക്കും; അനുവദിച്ചാൽ latitude/longitude സ്വയം സേവ് ചെയ്യാനുള്ള ഫീൽഡിൽ വരും. പിന്നീട് Google Maps-ൽ pin കാണാനും നിങ്ങളുടെ ഇപ്പോഴത്തെ സ്ഥാനത്തുനിന്ന് directions തുറക്കാനും കഴിയും. Location access പ്രവർത്തിക്കാൻ ഫോണിൽ Location ON ആക്കുകയും browser permission അനുവദിക്കുകയും വേണം.</div>
+      <div class="panel"><h2>Smart Suggestions</h2><div id="suggestions"></div></div>
     </div>
-    <div class="panel"><h2>Saved Doctor / Clinic Directory</h2><div id="surveyDirectory"></div></div>
-  </section>
-
-  <section id="doctorSearch" class="hidden">
-    <div class="panel">
-      <h2>Search for Doctors</h2>
-      <p class="muted">സേവ് ചെയ്ത ഡോക്ടർ / ക്ലിനിക് വിവരങ്ങളിൽ നിന്ന് തിരഞ്ഞെടുത്ത തീയതിയിലും സമയത്തും ലഭ്യമായവ കാണിക്കുന്നു. തീയതിയും സമയവും ഇപ്പോഴത്തേതായി സ്വയം വരും; ആവശ്യമെങ്കിൽ മാറ്റാം.</p>
-      <div class="grid">
-        <div class="field"><label>Area / Doctor / Specialty / Clinic</label><input id="surveySearchArea" placeholder="Area, doctor name, specialty or clinic"></div>
-        <div class="field"><label>Search date</label><input id="surveyCheckDate" type="date"></div>
-        <div class="field"><label>Check availability at</label><input id="surveyCheckTime" type="time"></div>
-      </div>
-      <div class="actions"><button class="primary" onclick="searchAvailableDoctors()">Search Available Doctors</button><button class="secondary" onclick="setDoctorSearchNow(true)">Use Current Date & Time</button></div>
-      <div id="surveyResults"><div class="empty">Search saved doctors to see who is available.</div></div>
+    <div class="grid-main section">
+      <div class="panel"><div class="panel-head"><h2>Expense Breakdown</h2><button class="light" onclick="openModal('expense')">＋ Add Expense</button></div><div id="breakdown"></div></div>
+      <div class="panel"><h2>Goals & Emergency Fund</h2><div id="goalSummary"></div><button class="light" onclick="openModal('goal')">＋ Add Goal</button></div>
     </div>
   </section>
-  <section id="download" class="hidden">
-    <div class="panel">
-      <h2>Download Your Data</h2>
-      <p class="muted">Download the selected month's report as PDF, or export all saved data as a backup file.</p>
-      <div class="actions"><button class="primary" onclick="downloadPDF()">Download Monthly PDF</button><button class="secondary" onclick="exportBackup()">Export Full Backup (JSON)</button><button class="secondary" onclick="downloadDoctorDirectory()">Download Doctor Directory (CSV)</button><button class="secondary" onclick="downloadAvailableDoctors()">Download Available Search Results (CSV)</button></div>
-      <div class="notice">Keep a backup file safely. Browser data can be lost if site storage is cleared, browser data is removed, or the browser is uninstalled. Data does not automatically sync to another phone.</div>
-    </div>
-    <div id="printReport" class="panel hidden"></div>
+  <section id="transactions" class="hidden panel section"><div class="panel-head"><h2>All Transactions</h2><div><button class="red" onclick="openModal('income')">＋ Income</button> <button class="light" onclick="openModal('expense')">＋ Expense</button></div></div><div class="table-wrap" id="allTransactions"></div></section>
+  <section id="income" class="hidden panel section"><div class="panel-head"><h2>Income Management</h2><button class="red" onclick="openModal('income')">＋ Add Income</button></div><p class="muted">Track salary, incentives, TA/DA, reimbursements, bonuses and other income separately.</p><div id="incomeList"></div></section>
+  <section id="expenses" class="hidden panel section"><div class="panel-head"><h2>Expense Management</h2><button class="red" onclick="openModal('expense')">＋ Add Expense</button></div><p class="muted">Add as many expense entries and custom categories as you need.</p><div id="expenseList"></div></section>
+  <section id="accounts" class="hidden panel section">
+    <div class="panel-head"><h2>Bank Accounts / Cash Balances</h2><button class="red" onclick="openModal('account')">＋ Add Account</button></div>
+    <p class="muted">Only add an account name and its current starting balance. No bank details are needed. Choose the account when recording an expense.</p>
+    <div id="accountsList"></div>
   </section>
+  <section id="mr" class="hidden panel section"><div class="panel-head"><h2>Medical Representative Expense Tracker</h2><button class="red" onclick="openModal('mr')">＋ Add MR Expense</button></div><p class="muted">Track field travel, petrol, food, hotel, doctor calls, client meetings and company reimbursements.</p><div id="mrList"></div></section>
+  <section id="daily" class="hidden panel section">
+    <div class="panel-head"><h2>MR Daily Route & Expense Planner</h2><span class="pill">Plan route · Estimate KM · Save history</span></div>
+    <p class="muted">No live GPS tracking. Add your stops in order, calculate the road distance, then open the same route in Google Maps.</p>
+    <div class="two">
+      <div class="field"><label>Work date *</label><input id="dpDate" type="date"></div>
+      <div class="field"><label>Vehicle mileage (km/litre) *</label><input id="dpMileage" type="number" min="0.1" step="0.1" placeholder="e.g. 40"></div>
+    </div>
+    <div class="panel" style="border:1px dashed #e5a1a4;background:#fffafa;margin:12px 0">
+      <div class="panel-head"><h2>📍 Plan your route stops</h2><button class="light" onclick="addRouteStop()">＋ Add location</button></div>
+      <p class="muted" style="font-size:12px">Enter locations in travel order. Add as many stop boxes as needed. Example: Home → Doctor 1 → Hospital → Stockist → Home.</p>
+      <div id="routeStops"></div>
+      <div class="actions" style="justify-content:flex-start">
+        <button class="red" onclick="calculatePlannedRoute()">Calculate route & kilometres</button>
+        <button class="light" onclick="openGoogleMapsRoute()">Open in Google Maps ↗</button>
+      </div>
+      <div id="routeStatus" class="muted" style="font-size:12px;margin-top:8px">Add at least two locations to calculate the route.</div>
+      <div id="routeMap" style="height:300px;border-radius:13px;margin-top:14px;border:1px solid #e5e7eb;z-index:1"></div>
+      <div class="muted" style="font-size:11px;margin-top:7px">Route distance is estimated from road-routing data (OpenStreetMap/OSRM). Google Maps opens your selected stops for navigation. Internet connection is required.</div>
+    </div>
+    <div class="two">
+      <div class="field"><label>Expected total distance (km) *</label><input id="dpKm" type="number" min="0" step="0.1" placeholder="Calculate from route above"></div>
+      <div class="field"><label>Petrol price (₹ / litre) *</label><input id="dpFuelPrice" type="number" min="0" step="0.01" placeholder="e.g. 102"></div>
+      <div class="field"><label>Food expense (₹)</label><input id="dpFood" type="number" min="0" step="0.01" value="0"></div>
+      <div class="field"><label>Parking / Toll (₹)</label><input id="dpToll" type="number" min="0" step="0.01" value="0"></div>
+      <div class="field"><label>Other daily expenses (₹)</label><input id="dpOther" type="number" min="0" step="0.01" value="0"></div>
+    </div>
+    <div class="cards" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
+      <div class="card"><label class="muted">Fuel required</label><strong id="dpLitres">0.00 L</strong></div>
+      <div class="card"><label class="muted">Estimated fuel cost</label><strong id="dpFuelCost">₹0</strong></div>
+      <div class="card"><label class="muted">Estimated total day cost</label><strong id="dpTotal" class="negative">₹0</strong></div>
+    </div>
+    <div class="two">
+      <div class="field"><label>Actual distance (km) — optional</label><input id="dpActualKm" type="number" min="0" step="0.1" placeholder="If actual differs from plan"></div>
+      <div class="field"><label>Actual total expense (₹) — optional</label><input id="dpActualTotal" type="number" min="0" step="0.01" placeholder="Enter actual expense"></div>
+    </div>
+    <div class="field"><label>End-of-day notes (optional)</label><input id="dpNotes" placeholder="e.g. Extra hospital visit / route changed"></div>
+    <div class="actions"><button class="light" onclick="clearDailyPlan()">Clear</button><button class="red" onclick="saveDailyPlan()">Save Daily Record</button></div>
+    <div class="section"><div class="panel-head"><h2>Saved Daily Travel History</h2><input id="dailyDateFilter" type="date" class="month" aria-label="Filter daily history by date"></div>
+      <div class="cards" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
+        <div class="card"><label class="muted">Days recorded this month</label><strong id="dailyCount">0</strong></div>
+        <div class="card"><label class="muted">Total kilometres</label><strong id="dailyKmTotal">0 km</strong></div>
+        <div class="card"><label class="muted">Total daily expenses</label><strong id="dailyCostTotal">₹0</strong></div>
+      </div>
+      <p class="muted">Choose a month above or a specific date here to view saved routes and daily expenses.</p>
+      <div id="dailyPlansList"></div>
+    </div>
+  </section>
+  <section id="goals" class="hidden panel section"><div class="panel-head"><h2>Goals & Savings</h2><button class="red" onclick="openModal('goal')">＋ Add Goal</button></div><div id="goalsList"></div></section>
+  <section id="budget" class="hidden panel section"><div class="panel-head"><h2>Monthly Budget Planner</h2><button class="red" onclick="openModal('budget')">＋ Set Budget</button></div><p class="muted">Set a planned limit for each category and compare it with actual spending.</p><div id="budgetList"></div></section>
+  <section id="reports" class="hidden panel section"><div class="panel-head no-print"><div><h2>Monthly Report</h2><p class="muted">Download the selected month as a PDF file.</p></div><button class="red" onclick="downloadMonthlyPDF()">↓ Download Monthly PDF</button></div><div id="reportContent"></div><p class="muted no-print" style="font-size:12px">PDF തയ്യാറാക്കുമ്പോൾ Print screen തുറക്കും. അവിടെ “Save as PDF” തിരഞ്ഞെടുക്കുക.</p></section>
+</main>
 </div>
+<div id="modal" class="modal-back hidden"><div class="modal"><h2 id="modalTitle">Add</h2><div id="modalFields"></div><div class="actions"><button class="pill" onclick="closeModal()">Cancel</button><button class="red" onclick="saveModal()">Save</button></div></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const $=id=>document.getElementById(id), today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-// Fresh-start build: intentionally discard all data from the previous app version once.
-const RESET_MARKER='mbp_fresh_reset_20261205';
-const DATA_KEY='mbp_data_fresh_20261205';
-if(!localStorage.getItem(RESET_MARKER)){localStorage.removeItem('mbp_data');localStorage.removeItem('mbp_data_v2');localStorage.setItem(RESET_MARKER,'1');}
-let data=JSON.parse(localStorage.getItem(DATA_KEY)||'null')||{transactions:[],goals:[],budgets:[],dailyPlans:[],surveyEntries:[],dailyVisitPlans:[]};
-data.transactions=Array.isArray(data.transactions)?data.transactions:[];data.dailyPlans=Array.isArray(data.dailyPlans)?data.dailyPlans:[];data.surveyEntries=Array.isArray(data.surveyEntries)?data.surveyEntries:[];data.dailyVisitPlans=Array.isArray(data.dailyVisitPlans)?data.dailyVisitPlans:[];
+const $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2}), today=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let data=JSON.parse(localStorage.getItem('mbp_data')||'null')||{transactions:[],goals:[],budgets:[],dailyPlans:[]}, modalType=''; data.dailyPlans=data.dailyPlans||[]; data.gpsTrips=data.gpsTrips||[]; data.accounts=data.accounts||[];
 $('month').value=today().slice(0,7);
-['incomeDate','expenseDate','workDate'].forEach(id=>$(id).value=today());
-function persist(){localStorage.setItem(DATA_KEY,JSON.stringify(data));render();if($('surveyDirectory'))renderSurveyDirectory();if($('todayVisitList'))renderTodayVisits();if($('doctorSearch')&&!$('doctorSearch').classList.contains('hidden')&&$('surveyResults').dataset.searched==='1')searchAvailableDoctors()}
-function monthRows(){return data.transactions.filter(t=>(t.date||'').startsWith($('month').value))}
-function sum(rows,type){return rows.filter(t=>t.type===type).reduce((a,t)=>a+Number(t.amount||0),0)}
-function addIncome(){let amount=Number($('incomeAmount').value),category=$('incomeCategory').value.trim();if(amount<=0||!category){alert('Enter income type and a valid amount.');return}data.transactions.push({id:Date.now()+Math.random(),type:'income',group:'income',category,desc:$('incomeDesc').value.trim()||category,amount,date:$('incomeDate').value||today()});$('incomeAmount').value='';$('incomeDesc').value='';persist()}
-function addExpense(){let amount=Number($('expenseAmount').value),category=$('expenseCategory').value.trim();if(amount<=0||!category){alert('Enter category and a valid amount.');return}data.transactions.push({id:Date.now()+Math.random(),type:'expense',group:'expense',category,desc:$('expenseDesc').value.trim()||category,amount,date:$('expenseDate').value||today()});$('expenseAmount').value='';$('expenseDesc').value='';persist()}
-function listRows(rows){if(!rows.length)return '<div class="empty">No records for this month.</div>';return rows.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')).map(t=>`<div class="row"><div><b>${esc(t.category||t.desc||'Entry')}</b><div class="muted">${esc(t.date)} · ${esc(t.desc||'')}</div></div><b class="${t.type==='income'?'positive':'negative'}">${t.type==='income'?'+':'−'}${money(t.amount)}</b></div>`).join('')}
-function render(){let rows=monthRows(),inc=sum(rows,'income'),exp=sum(rows,'expense'),bal=inc-exp;
-$('sumIncome').textContent=money(inc);$('sumExpense').textContent=money(exp);$('sumBalance').textContent=money(bal);$('sumBalance').className=bal<0?'negative':'positive';
-$('summary').innerHTML=`<div class="row"><span>Income</span><b class="positive">${money(inc)}</b></div><div class="row"><span>Expenses</span><b class="negative">${money(exp)}</b></div><div class="row"><span>Remaining balance</span><b>${money(bal)}</b></div>`;
-$('recent').innerHTML=listRows(rows.slice(-8).reverse());$('incomeList').innerHTML=listRows(rows.filter(t=>t.type==='income'));$('expenseList').innerHTML=listRows(rows.filter(t=>t.type==='expense'));
-let plans=data.dailyPlans.filter(p=>(p.date||'').startsWith($('month').value));$('dailySummary').innerHTML=plans.length?plans.map(p=>`<div class="row"><div><b>${esc(p.date)}</b><div class="muted">${esc(p.route||'')}</div><div class="muted">Plan ${Number(p.km||0).toFixed(1)} km · Actual ${p.actualKm==null?'—':Number(p.actualKm).toFixed(1)+' km'}</div></div><b>${money(p.total||p.actualTotal||0)}</b></div>`).join(''):'<div class="empty">No daily work records for this month.</div>';
-renderHistory()}
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('section').forEach(s=>s.classList.add('hidden'));$(b.dataset.tab).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.tab==='daily'){renderTodayVisits();if(routeMap)setTimeout(()=>routeMap.invalidateSize(),100)}if(b.dataset.tab==='survey'){renderSurveyDirectory()}if(b.dataset.tab==='doctorSearch'){if(!$('surveyCheckDate').value||!$('surveyCheckTime').value)setDoctorSearchNow(false)}});
-$('month').onchange=render;
-function addStop(value=''){let n=$('stops').children.length+1,d=document.createElement('div');d.className='route-stop';d.innerHTML=`<span class="stop-no">${n}</span><input class="stop-input" placeholder="${n===1?'Headquarters / starting point':'Visit location '+n}" value="${esc(value)}"><button class="danger" type="button">×</button>`;d.querySelector('button').onclick=()=>{d.remove();renumber()};$('stops').appendChild(d)}
-function renumber(){[...$('stops').children].forEach((d,i)=>d.querySelector('span').textContent=i+1)}
-function stopNames(){return [...document.querySelectorAll('.stop-input')].map(x=>x.value.trim()).filter(Boolean)}
-let routeMap=null,routeLayer=null,plannedRouteKm=0;
-function initMap(){if(!window.L||routeMap)return;routeMap=L.map('routeMap').setView([10.0,76.3],8);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors'}).addTo(routeMap);routeLayer=L.layerGroup().addTo(routeMap)}
-async function geocode(q){let r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));let a=await r.json();if(!a.length)throw Error('Location not found: '+q);return {lat:+a[0].lat,lon:+a[0].lon,name:q}}
-async function calculateRoute(){let names=stopNames();if(names.length<2){$('routeStatus').textContent='Add at least two locations.';return} $('routeStatus').textContent='Calculating road route…';try{let pts=[];for(let n of names)pts.push(await geocode(n));let coords=pts.map(p=>p.lon+','+p.lat).join(';');let r=await fetch('https://router.project-osrm.org/route/v1/driving/'+coords+'?overview=full&geometries=geojson');let o=await r.json();if(o.code!=='Ok')throw Error('Route could not be calculated');plannedRouteKm=o.routes[0].distance/1000;$('plannedKm').value=plannedRouteKm.toFixed(1);initMap();routeLayer.clearLayers();let line=o.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);L.polyline(line,{color:'#d71920',weight:5}).addTo(routeLayer);pts.forEach((p,i)=>L.marker([p.lat,p.lon]).bindPopup((i+1)+'. '+esc(p.name)).addTo(routeLayer));routeMap.fitBounds(L.latLngBounds(line),{padding:[20,20]});$('routeStatus').textContent='Planned road distance: '+plannedRouteKm.toFixed(1)+' km';updateCosts()}catch(e){$('routeStatus').textContent=e.message+' · Check internet and place spelling.'}}
-function openMaps(){let n=stopNames();if(n.length<2){alert('Add at least two locations.');return}let u='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(n[0])+'&destination='+encodeURIComponent(n[n.length-1])+'&waypoints='+encodeURIComponent(n.slice(1,-1).join('|'))+'&travelmode=driving';window.open(u,'_blank','noopener')}
-function costs(){
- let mileage=Number($('mileage').value)||0,price=Number($('fuelPrice').value)||0;
- let planKm=Number($('plannedKm').value)||0,actualKm=Number($('actualKm').value)||0;
- let perKm=Number($('perKmAllowance').value)||0,da=Number($('daAmount').value)||0;
- // Company reimburses the planned route distance from headquarters.
- let petrolAllowance=planKm*perKm,totalAllowance=petrolAllowance+da;
- // Actual personal/home-to-work distance is used only to estimate actual petrol spent.
- let actualFuel=mileage>0?(actualKm/mileage)*price:0;
- let actual=actualFuel+(Number($('foodCost').value)||0)+(Number($('tollCost').value)||0)+(Number($('otherCost').value)||0);
- return {plannedKmAllowance:petrolAllowance,petrolAllowance,totalAllowance,actualFuel,actual,da,result:totalAllowance-actual};
+const incomeCats=['Basic Salary','Incentive','TA','DA','Allowance','Bonus','Company Reimbursement','Other Income'];
+const expenseCats=['Food & Dining','Travel','Petrol / Fuel','House Rent','Utilities','EMI / Loan','Medical','Shopping','Education','Family','Entertainment','Hotel Stay','Parking / Toll','Other'];
+const mrCats=['Daily Travel','Petrol / Fuel','Food','Hotel Stay','Doctor Visit','Chemist / Stockist Visit','Client Meeting','Parking / Toll','Company Reimbursement','Other Field Expense'];
+function save(){localStorage.setItem('mbp_data',JSON.stringify(data));render()}
+function monthRows(){return data.transactions.filter(t=>t.date.startsWith($('month').value))}
+function total(rows,type){return rows.filter(t=>t.type===type).reduce((s,t)=>s+Number(t.amount),0)}
+function addRow(t){data.transactions.push({...t,id:Date.now()+Math.random()});save()}
+function nav(view){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));$(view).classList.remove('hidden');document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.view===view));$('pageTitle').textContent=({dashboard:'Welcome back 👋',transactions:'Transactions',income:'Income Management',expenses:'Expense Management',accounts:'Bank Accounts',mr:'MR Expenses',daily:'MR Daily Work Planner',goals:'Goals & Savings',budget:'Budget Planner',reports:'Reports'})[view]}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>nav(b.dataset.view));$('month').onchange=()=>{render();renderDailyPlans();renderGpsTrips()};
+function openModal(type){modalType=type;$('modal').classList.remove('hidden');let fields='';
+const field=(label,name,kind='text',opts='')=>`<div class="field"><label>${label}</label>${kind==='select'?`<select id="f_${name}">${opts}</select>`:`<input id="f_${name}" type="${kind}" ${kind==='number'?'min="0" step="0.01"':''} ${kind==='date'?'':''} />`}</div>`;
+if(type==='income'||type==='expense'||type==='mr'){
+let cats=type==='income'?incomeCats:type==='mr'?mrCats:expenseCats;
+fields=field('Description (optional)','desc')+field('Category','category','select',cats.map(x=>`<option>${x}</option>`).join(''))+field('Amount (₹)','amount','number')+field('Date','date','date')+field('Account (optional)','account','select','<option value="">Do not link to an account</option>'+data.accounts.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join(''))+field('Notes','notes');
+$('modalTitle').textContent=type==='income'?'Add Income':type==='mr'?'Add MR Expense':'Add Expense';
+}else if(type==='account'){fields=field('Account name','accountName')+field('Current starting balance (₹)','openingBalance','number');$('modalTitle').textContent='Add Bank Account / Cash';
+}else if(type==='goal'){fields=field('Goal name','name')+field('Target amount (₹)','target','number')+field('Already saved (₹)','saved','number')+field('Target date','date','date');$('modalTitle').textContent='Create Savings Goal'}
+else{fields=field('Expense category','category')+field('Monthly limit (₹)','limit','number');$('modalTitle').textContent='Set Category Budget'}
+$('modalFields').innerHTML=fields;if($('f_date'))$('f_date').value=today();if($('f_amount'))$('f_amount').value='';}
+function closeModal(){$('modal').classList.add('hidden')}
+function val(n){return $('f_'+n)?.value||''}
+function saveModal(){
+if(['income','expense','mr'].includes(modalType)){let amount=Number(val('amount'));if(!amount||amount<=0){alert('Please enter a valid amount greater than zero.');return}
+addRow({type:modalType==='income'?'income':'expense',group:modalType==='mr'?'MR':modalType,desc:val('desc').trim()||'(No description)',category:val('category'),amount,date:val('date')||today(),accountId:val('account')||null,notes:val('notes')});}
+else if(modalType==='account'){let name=val('accountName').trim(),opening=Number(val('openingBalance'));if(!name||!Number.isFinite(opening)||opening<0){alert('Enter an account name and a valid starting balance.');return}if(data.accounts.some(a=>a.name.toLowerCase()===name.toLowerCase())){alert('An account with this name already exists.');return}data.accounts.push({id:'acc_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),name,openingBalance:opening});save()}
+else if(modalType==='goal'){if(!val('name').trim()||Number(val('target'))<=0){alert('Enter a goal name and target.');return}data.goals.push({name:val('name'),target:Number(val('target')),saved:Number(val('saved'))||0,date:val('date')});save()}
+else{if(!val('category').trim()||Number(val('limit'))<=0){alert('Enter category and limit.');return}data.budgets=data.budgets.filter(b=>!(b.category.toLowerCase()===val('category').toLowerCase()&&b.month===$('month').value));data.budgets.push({category:val('category'),limit:Number(val('limit')),month:$('month').value});save()}
+closeModal()}
+function table(rows){if(!rows.length)return '<div class="empty">No entries yet for this month.</div>';return `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th>Amount</th><th></th></tr></thead><tbody>${rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<tr><td>${t.date}</td><td>${esc(t.desc)}</td><td>${esc(t.category)}</td><td><span class="tag">${t.group==='MR'?'MR Expense':t.type}</span></td><td class="${t.type==='income'?'positive':'negative'}">${money(t.amount)}</td><td><button class="pill" onclick="removeTx('${t.id}')">Delete</button></td></tr>`).join('')}</tbody></table></div>`}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function removeTx(id){if(confirm('Delete this transaction?')){data.transactions=data.transactions.filter(t=>String(t.id)!==id);save()}}
+function accountBalance(account){return Number(account.openingBalance||0)+data.transactions.filter(t=>String(t.accountId||'')===String(account.id)).reduce((sum,t)=>sum+(t.type==='income'?1:-1)*Number(t.amount||0),0)}
+function renderAccounts(){
+ const html=data.accounts.length?data.accounts.map(a=>`<div class="rowline" style="align-items:center"><div style="flex:1"><b>${esc(a.name)}</b><div class="muted" style="font-size:12px">Starting: ${money(a.openingBalance)}</div></div><b class="${accountBalance(a)<0?'negative':'positive'}">${money(accountBalance(a))}</b><button class="pill" onclick="deleteAccount('${a.id}')">Delete</button></div>`).join(''):'<div class="empty">No accounts added. Add your first bank account or cash wallet.</div>';
+ $('accountsList').innerHTML=html;$('dashboardAccounts').innerHTML=html;
+ const opts=data.accounts.map(a=>`<option value="${a.id}">${esc(a.name)} — ${money(accountBalance(a))}</option>`).join('');
+ $('quickAccount').innerHTML=opts||'<option value="">Add a bank account first</option>';
 }
-function updateCosts(){let c=costs();
- $('petrolAllowanceTotal').textContent=money(c.petrolAllowance);
- $('dailyDA').textContent=money(c.da);
- $('actualFuelCost').textContent=money(c.actualFuel);$('actualCost').textContent=money(c.actual);
- $('totalAllowance').textContent=money(c.totalAllowance);$('dayResult').textContent=money(c.result);
- $('dayResult').className=c.result<0?'negative':'positive';
+function deleteAccount(id){if(data.transactions.some(t=>String(t.accountId||'')===String(id))){alert('This account has linked transactions. Delete or reassign those transactions first.');return}if(confirm('Delete this account?')){data.accounts=data.accounts.filter(a=>String(a.id)!==String(id));save()}}
+function saveQuickExpense(){
+ const desc=$('quickDesc').value.trim(),amount=Number($('quickAmount').value),accountId=$('quickAccount').value,category=$('quickCategory').value;
+ if(!data.accounts.length){alert('Please add a bank account first.');nav('accounts');return}
+ if(!accountId){alert('Choose the account you paid from.');return}
+ if(!Number.isFinite(amount)||amount<=0){alert('Enter a valid amount greater than zero.');return}
+ addRow({type:'expense',group:'expense',desc:desc||'Daily spending',category,amount,date:today(),accountId,notes:'Quick daily expense'});
+ $('quickDesc').value='';$('quickAmount').value='';alert('Expense added. The selected account balance has been updated.');
 }
-['mileage','fuelPrice','plannedKm','actualKm','perKmAllowance','daAmount','foodCost','tollCost','otherCost'].forEach(id=>$(id).addEventListener('input',updateCosts));
-function saveWork(){
- let date=$('workDate').value,names=stopNames(),km=Number($('plannedKm').value),actualKm=Number($('actualKm').value);
- let mileage=Number($('mileage').value),price=Number($('fuelPrice').value),perKm=Number($('perKmAllowance').value)||0,da=Number($('daAmount').value)||0;
- if(!date||names.length<2||km<=0||actualKm<=0||mileage<=0||price<=0){alert('Enter date, at least two route stops, planned km, actual km, mileage and actual petrol price per litre.');return}
- let c=costs(),id=Date.now()+Math.random(),route=names.join(' → '),linked=[];
- const add=(amount,category,label)=>{if(amount>0){let tx={id:Date.now()+Math.random(),type:'expense',group:'Daily Work',desc:'Daily Work - '+label,category,amount,date,dailyPlanId:id};data.transactions.push(tx);linked.push(tx.id)}};
- add(c.actualFuel,'Petrol / Fuel','Actual Petrol');add(Number($('foodCost').value)||0,'Food & Dining','Food');
- add(Number($('tollCost').value)||0,'Parking / Toll','Parking / Toll');add(Number($('otherCost').value)||0,'Other','Other');
- data.dailyPlans.push({id,date,route,stops:names,km,actualKm,mileage,price,perKmAllowance:perKm,petrolAllowance:c.petrolAllowance,daAmount:da,totalAllowance:c.totalAllowance,
- food:Number($('foodCost').value)||0,toll:Number($('tollCost').value)||0,other:Number($('otherCost').value)||0,
- fuel:c.actualFuel,total:c.actual,totalAllowance:c.totalAllowance,dayResult:c.result,plannedTotal:c.planned,
- linkedExpenseIds:linked,notes:$('workNotes').value.trim()});
- persist();alert('Daily work saved. Actual petrol, food, parking/toll and other expenses have been added to the main Expense list.');
+function render(){
+let rows=monthRows(), inc=total(rows,'income'), exp=total(rows,'expense'),bal=inc-exp,spentPct=inc?Math.min(100,exp/inc*100):0;
+$('incomeTotal').textContent=money(inc);$('expenseTotal').textContent=money(exp);$('balanceTotal').textContent=money(bal);$('balanceTotal').className=bal<0?'negative':'positive';
+$('savingTotal').textContent=money(Math.max(0,bal));renderAccounts();let todayRows=data.transactions.filter(t=>t.date===today()&&t.type==='expense');$('todaySpending').innerHTML=todayRows.length?todayRows.map(t=>`<div class="rowline"><span>${esc(t.desc||t.category)}</span><b class="negative">−${money(t.amount)}</b></div>`).join(''):`<div class="empty">No expenses recorded today.</div>`;$('health').textContent=inc?(bal>=0?'Looking good':'Over budget'):'Add your income';$('healthBar').style.width=spentPct+'%';
+$('allocation').innerHTML=`<div class="rowline"><span>Expenses</span><b>${money(exp)}</b></div><div class="rowline"><span>Balance / potential savings</span><b class="positive">${money(bal)}</b></div>`;
+$('recent').innerHTML=table(rows.slice(-5).reverse());$('allTransactions').innerHTML=table(rows);
+$('incomeList').innerHTML=table(rows.filter(t=>t.type==='income'));$('expenseList').innerHTML=table(rows.filter(t=>t.type==='expense'));$('mrList').innerHTML=table(rows.filter(t=>t.group==='MR'));
+let cats={};rows.filter(t=>t.type==='expense').forEach(t=>cats[t.category]=(cats[t.category]||0)+Number(t.amount));
+$('breakdown').innerHTML=Object.keys(cats).length?Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<div class="rowline"><span>${esc(c)}</span><b>${money(v)}</b></div>`).join(''):'<div class="empty">Add expenses to see your spending breakdown.</div>';
+let tips=[];if(!inc)tips.push('Start by adding your salary and other income sources.');if(bal<0)tips.push('Your expenses are higher than your income. Review non-essential spending.');if(inc&&bal>0)tips.push(`You have ${money(bal)} left. Consider moving part of it to savings.`);if(exp>inc*.7&&inc)tips.push('More than 70% of your income is spent. Check category budgets.');if(!data.goals.length)tips.push('Create an emergency fund goal. A useful first milestone is one month of essential expenses.');if(!tips.length)tips.push('Keep recording expenses regularly to improve your monthly plan.');
+$('suggestions').innerHTML=tips.map(t=>`<div class="suggest">✦ ${t}</div>`).join('');
+$('goalSummary').innerHTML=goalMarkup();$('goalsList').innerHTML=goalMarkup();
+let budgets=data.budgets.filter(b=>b.month===$('month').value);$('budgetList').innerHTML=budgets.length?budgets.map(b=>{let actual=cats[b.category]||0,p=Math.min(100,actual/b.limit*100);return `<div class="goal"><div class="goal-head"><b>${esc(b.category)}</b><span>${money(actual)} / ${money(b.limit)}</span></div><div class="bar"><span style="width:${p}%;background:${p>100?'#d71920':''}"></span></div><small class="${actual>b.limit?'negative':'muted'}">${actual>b.limit?'Over budget by '+money(actual-b.limit):'Remaining '+money(b.limit-actual)}</small></div>`}).join(''):'<div class="empty">No budgets set for this month.</div>';
+let monthKey=$('month').value, monthPlans=(data.dailyPlans||[]).filter(p=>p.date.startsWith(monthKey)).slice().sort((a,b)=>a.date.localeCompare(b.date));
+let categoryRows=Object.entries(cats).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<tr><td>${esc(c)}</td><td style="text-align:right">${money(v)}</td></tr>`).join('');
+let txRows=rows.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(t=>`<tr><td>${t.date}</td><td>${esc(t.desc||'')}</td><td>${esc(t.category||'')}</td><td>${t.group==='MR'?'MR Expense':t.type}</td><td style="text-align:right">${money(t.amount)}</td></tr>`).join('');
+let routeRows=monthPlans.map(p=>`<tr><td>${p.date}</td><td>${esc((p.stops||[p.start]).join(' → '))}</td><td style="text-align:right">${Number(p.actualKm??p.km??0).toFixed(1)} km</td><td style="text-align:right">${money(p.actualTotal??p.total)}</td></tr>`).join('');
+$('reportContent').innerHTML=`<h2>Monthly Budget Report — ${esc(monthKey)}</h2><div class="report-meta">Generated on ${new Date().toLocaleDateString('en-IN')}</div><div class="rowline"><span>Total income</span><b>${money(inc)}</b></div><div class="rowline"><span>Total expenses</span><b>${money(exp)}</b></div><div class="rowline"><span>Net balance</span><b>${money(bal)}</b></div><div class="rowline"><span>MR field expenses</span><b>${money(total(rows.filter(t=>t.group==='MR'),'expense'))}</b></div><div class="rowline"><span>Transactions recorded</span><b>${rows.length}</b></div><div class="rowline"><span>MR travel days</span><b>${monthPlans.length}</b></div><h3>Expense category breakdown</h3><div class="table-wrap"><table><thead><tr><th>Category</th><th style="text-align:right">Amount</th></tr></thead><tbody>${categoryRows||'<tr><td colspan="2">No expenses recorded</td></tr>'}</tbody></table></div><h3>Income & expense transactions</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Type</th><th style="text-align:right">Amount</th></tr></thead><tbody>${txRows||'<tr><td colspan="5">No transactions recorded</td></tr>'}</tbody></table></div><h3>MR daily travel records</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Route</th><th style="text-align:right">Distance</th><th style="text-align:right">Expense</th></tr></thead><tbody>${routeRows||'<tr><td colspan="4">No travel records recorded</td></tr>'}</tbody></table></div>`;
 }
-function renderHistory(){let plans=data.dailyPlans.filter(p=>(p.date||'').startsWith($('month').value)).sort((a,b)=>b.date.localeCompare(a.date));$('workHistory').innerHTML=plans.length?plans.map(p=>`<div class="row"><div style="flex:1"><b>${esc(p.date)}</b><div class="muted">${esc(p.route||'')}</div><div class="muted">Planned ${Number(p.km||0).toFixed(1)} km · Actual ${Number(p.actualKm||0).toFixed(1)} km</div><div class="muted">Planned km allowance ${money(p.petrolAllowance)} · Daily DA ${money(p.daAmount ?? p.workIncome ?? 0)} · Total allowance ${money(p.totalAllowance ?? ((p.petrolAllowance||0)+(p.daAmount||0)))}</div><div class="muted">Actual petrol ${money(p.fuel)} · Other expenses ${money((p.food||0)+(p.toll||0)+(p.other||0))} · Total ${money(p.total)}</div><b class="${Number(p.dayResult)<0?'negative':'positive'}">Daily balance: ${money(p.dayResult)}</b></div><button class="danger" onclick="deleteWork('${p.id}')">Delete</button></div>`).join(''):'<div class="empty">No saved work plans this month.</div>'}
-function deleteWork(id){if(!confirm('Delete this work record and its linked expenses?'))return;let p=data.dailyPlans.find(x=>String(x.id)===String(id));if(p?.linkedExpenseIds){let ids=new Set(p.linkedExpenseIds.map(String));data.transactions=data.transactions.filter(t=>!ids.has(String(t.id)))}data.dailyPlans=data.dailyPlans.filter(x=>String(x.id)!==String(id));persist()}
-function clearWork(){['mileage','fuelPrice','perKmAllowance','daAmount','plannedKm','actualKm','workNotes'].forEach(id=>$(id).value='');['foodCost','tollCost','otherCost'].forEach(id=>$(id).value='0');$('stops').innerHTML='';addStop('');addStop('');$('routeStatus').textContent='Add at least two places.';updateCosts()}
-function reportHTML(){let rows=monthRows(),inc=sum(rows,'income'),exp=sum(rows,'expense'),plans=data.dailyPlans.filter(p=>(p.date||'').startsWith($('month').value));return `<h1>Monthly Expense Claim & Budget Report — ${esc($('month').value)}</h1><p>Generated ${new Date().toLocaleDateString('en-IN')}</p><h2>Income: ${money(inc)} · Expenses: ${money(exp)} · Balance: ${money(inc-exp)}</h2><h2>Income & Expense Details</h2><table><tr><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Amount</th></tr>${rows.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.type)}</td><td>${esc(t.category)}</td><td>${esc(t.desc)}</td><td>${money(t.amount)}</td></tr>`).join('')}</table><h2>Daily Visit Plans</h2>${data.dailyVisitPlans.filter(p=>(p.date||'').startsWith($('month').value)&&p.visits?.length).map(p=>`<h3>${esc(p.date)}</h3><table><tr><th>#</th><th>Doctor</th><th>Specialty</th><th>Hospital / Clinic</th><th>Area / Address</th><th>Consultation</th><th>Phone</th></tr>${p.visits.map((v,i)=>`<tr><td>${i+1}</td><td>${esc(v.doctor)}</td><td>${esc(v.specialty)}</td><td>${esc(v.facility)}</td><td>${esc(v.address||v.area)}</td><td>${esc((v.start||'')+'–'+(v.end||''))}</td><td>${esc(v.phone)}</td></tr>`).join('')}</table>`).join('')}<h2>Daily Work Plans</h2><table><tr><th>Date / Route</th><th>Planned km (HQ)</th><th>Rate / km</th><th>Planned km allowance</th><th>Daily DA</th><th>Total allowance</th><th>Actual km (home)</th><th>Actual petrol</th><th>Food</th><th>Parking / Toll</th><th>Other</th><th>Total actual expense</th><th>Profit / Loss</th></tr>${plans.map(p=>`<tr><td>${esc(p.date)}<br>${esc(p.route)}</td><td>${p.km}</td><td>${money(p.perKmAllowance||0)}</td><td>${money(p.petrolAllowance)}</td><td>${money(p.daAmount ?? p.workIncome ?? 0)}</td><td>${money(p.totalAllowance ?? ((p.petrolAllowance||0)+(p.daAmount||0)))}</td><td>${p.actualKm}</td><td>${money(p.fuel)}</td><td>${money(p.food)}</td><td>${money(p.toll)}</td><td>${money(p.other)}</td><td>${money(p.total)}</td><td>${money(p.dayResult)}</td></tr>`).join('')}</table>`}
-function downloadPDF(){let w=window.open('','_blank');if(!w){alert('Allow pop-ups to create the PDF.');return}w.document.write('<html><head><title>Budget-'+$('month').value+'</title><style>body{font:13px Arial;padding:20px;color:#222}h1{color:#d71920}table{width:100%;border-collapse:collapse;margin:12px 0 24px}td,th{border:1px solid #ddd;padding:7px;text-align:left;font-size:11px}th{background:#f5f5f5}h2{margin-top:22px}</style></head><body>'+reportHTML()+'</body></html>');w.document.close();w.focus();setTimeout(()=>w.print(),500)}
-function exportBackup(){let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='mr-budget-backup-'+today()+'.json';a.click();URL.revokeObjectURL(url)}
-
-
-// Doctor / clinic survey directory and date-wise WhatsApp visit planner.
-function surveyMapUrl(x){
- if(x.lat!==''&&x.lon!==''&&Number.isFinite(Number(x.lat))&&Number.isFinite(Number(x.lon)))return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.lat+','+x.lon)}`;
- let q=[x.address,x.facility,x.area].filter(Boolean).join(', ');
- return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+function downloadMonthlyPDF(){
+  const monthKey=$('month').value;
+  if(!monthKey){alert('Please select a month first.');return}
+  nav('reports');
+  render();
+  const oldTitle=document.title;
+  document.title='Monthly-Budget-Report-'+monthKey;
+  const restore=()=>{document.title=oldTitle;window.removeEventListener('afterprint',restore)};
+  window.addEventListener('afterprint',restore);
+  window.print();
+  setTimeout(restore,3000);
 }
-
-function captureSurveyCurrentLocation(){
- let status=$('surveyStatus');
- if(!navigator.geolocation){status.textContent='This browser does not support phone location.';return}
- status.textContent='Requesting your phone location permission…';
- navigator.geolocation.getCurrentPosition(pos=>{
-  $('surveyLat').value=pos.coords.latitude.toFixed(7);
-  $('surveyLon').value=pos.coords.longitude.toFixed(7);
-  status.textContent='Phone location captured. Save Doctor / Location to store this Google Maps pin.';
- },err=>{
-  let msg=err.code===1?'Location permission denied. Allow location access in browser settings.':err.code===2?'Phone location is unavailable. Turn on Location/GPS and try again.':'Location request timed out. Try again outdoors or near a window.';
-  status.textContent=msg;
- },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+function goalMarkup(){return data.goals.length?data.goals.map((g,i)=>{let p=Math.min(100,g.saved/g.target*100);return `<div class="goal"><div class="goal-head"><b>${esc(g.name)}</b><span>${Math.round(p)}%</span></div><div class="bar"><span style="width:${p}%"></span></div><small class="muted">${money(g.saved)} saved of ${money(g.target)} · ${g.date||'No target date'}</small><div><button class="pill" onclick="addSaving(${i})">＋ Add savings</button> <button class="pill" onclick="deleteGoal(${i})">Delete</button></div></div>`}).join(''):'<div class="empty">No goals yet. Add an emergency fund or savings goal.</div>'}
+function addSaving(i){let n=Number(prompt('How much did you save? (₹)'));if(n>0){data.goals[i].saved+=n;save()}}
+function deleteGoal(i){if(confirm('Delete this goal?')){data.goals.splice(i,1);save()}}
+function dailyEstimate(){let km=Number($('dpKm').value)||0, mileage=Number($('dpMileage').value)||0, price=Number($('dpFuelPrice').value)||0;let litres=mileage>0?km/mileage:0, fuel=litres*price,total=fuel+(Number($('dpFood').value)||0)+(Number($('dpToll').value)||0)+(Number($('dpOther').value)||0);$('dpLitres').textContent=litres.toFixed(2)+' L';$('dpFuelCost').textContent=money(fuel);$('dpTotal').textContent=money(total);return {litres,fuel,total}}
+['dpKm','dpMileage','dpFuelPrice','dpFood','dpToll','dpOther'].forEach(id=>$(id).addEventListener('input',dailyEstimate));
+function clearDailyPlan(){['dpKm','dpMileage','dpFuelPrice','dpActualKm','dpActualTotal','dpNotes'].forEach(id=>$(id).value='');['dpFood','dpToll','dpOther'].forEach(id=>$(id).value='0');$('dpDate').value=today();$('routeStops').innerHTML='';addRouteStop('Starting point');addRouteStop('Next location');$('routeStatus').textContent='Add locations in order, then calculate the route.';dailyEstimate()}
+let routeMap=null,routeLayer=null,routePoints=[];
+function addRouteStop(value=''){
+ const n=$('routeStops').children.length+1,div=document.createElement('div');
+ div.className='route-stop';div.style.cssText='display:flex;gap:8px;align-items:center;border:1px dashed #d9a3a5;border-radius:11px;padding:9px;margin:8px 0;background:#fff';
+ div.innerHTML=`<span class="pill">${n}</span><input class="route-location" placeholder="Enter location ${n} (e.g. Kakkanad, Kochi)" value="${esc(value)}" style="flex:1;min-width:0;border:1px solid #dfe2e8;border-radius:9px;padding:10px"><button class="pill" type="button" title="Remove stop">✕</button>`;
+ div.querySelector('button').onclick=()=>{div.remove();renumberStops()};
+ $('routeStops').appendChild(div);
 }
-function navigateToSurveyLocation(id){
- let x=data.surveyEntries.find(a=>String(a.id)===String(id));if(!x)return;
- if(!x.lat||!x.lon){window.open(surveyMapUrl(x),'_blank');return}
- if(!navigator.geolocation){alert('This browser does not support current location.');return}
- $('surveyStatus').textContent='Getting your current location to open directions…';
- navigator.geolocation.getCurrentPosition(pos=>{
-  let origin=pos.coords.latitude+','+pos.coords.longitude,dest=x.lat+','+x.lon;
-  let url='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(origin)+'&destination='+encodeURIComponent(dest)+'&travelmode=driving';
-  window.open(url,'_blank');$('surveyStatus').textContent='Google Maps directions opened from your current location.';
- },err=>{
-  let url='https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(x.lat+','+x.lon)+'&travelmode=driving';
-  window.open(url,'_blank');
-  $('surveyStatus').textContent='Could not read current location. Opened the saved destination in Google Maps instead.';
- },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+function renumberStops(){[...$('routeStops').children].forEach((d,i)=>d.querySelector('span').textContent=i+1)}
+function routeNames(){return [...document.querySelectorAll('.route-location')].map(x=>x.value.trim()).filter(Boolean)}
+async function geocodePlace(q){
+ const url='https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q);
+ const res=await fetch(url,{headers:{'Accept-Language':'en'}});if(!res.ok)throw Error('Location search failed');const arr=await res.json();if(!arr.length)throw Error('Could not find: '+q);return {lat:Number(arr[0].lat),lon:Number(arr[0].lon),name:q};
 }
-async function pinSurveyLocation(){
- let q=[$('surveyAddress').value,$('surveyFacility').value,$('surveyArea').value].filter(Boolean).join(', ');
- if(!q){alert('Enter an area, clinic/hospital name or address first.');return}
- $('surveyStatus').textContent='Finding map location…';
- try{let r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q='+encodeURIComponent(q));let a=await r.json();if(!a.length)throw Error('Location not found. Try adding a clearer address or landmark.');
- $('surveyLat').value=a[0].lat;$('surveyLon').value=a[0].lon;$('surveyStatus').textContent='Map pin found. Save the record to keep this Google Maps location.'}
- catch(e){$('surveyStatus').textContent=e.message}
+function initRouteMap(){
+ if(!window.L||routeMap)return;
+ routeMap=L.map('routeMap').setView([10.0,76.3],8);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors',maxZoom:19}).addTo(routeMap);
+ routeLayer=L.layerGroup().addTo(routeMap);
 }
-function saveSurveyEntry(){
- let area=$('surveyArea').value.trim(),doctor=$('surveyDoctor').value.trim(),days=[...document.querySelectorAll('.survey-day:checked')].map(el=>el.value),start=$('surveyStart').value,end=$('surveyEnd').value;
- if(!area||!doctor||!days.length||!start||!end){alert('Please enter Doctor name, Area, at least one consultation day, and consultation start / end time. These are required for accurate search.');return}
- if(timeToMin(start)===timeToMin(end)){alert('Consultation start and end times cannot be the same.');return}
- let x={id:Date.now()+Math.random(),area,doctor,specialty:$('surveySpecialty').value.trim(),
- facility:$('surveyFacility').value.trim(),address:$('surveyAddress').value.trim(),phone:$('surveyPhone').value.trim(),
- start,end,breakStart:$('surveyBreakStart').value,breakEnd:$('surveyBreakEnd').value,
- otherHours:[$('surveySpecificStart').value,$('surveySpecificEnd').value].filter(Boolean).join(' – '),days:days.join(', '),specificStart:$('surveySpecificStart').value,specificEnd:$('surveySpecificEnd').value,lat:$('surveyLat').value,lon:$('surveyLon').value,notes:$('surveyNotes').value.trim()};
- data.surveyEntries.push(x);persist();clearSurveyForm();renderSurveyDirectory();
- $('surveyStatus').textContent='Doctor / clinic details saved.';
+async function calculatePlannedRoute(){
+ const names=routeNames();if(names.length<2){$('routeStatus').textContent='Please add at least two locations.';return}
+ $('routeStatus').textContent='Finding locations and calculating road distance…';
+ try{
+  const pts=[];for(const name of names)pts.push(await geocodePlace(name));
+  const coords=pts.map(p=>p.lon+','+p.lat).join(';');
+  const res=await fetch('https://router.project-osrm.org/route/v1/driving/'+coords+'?overview=full&geometries=geojson&steps=false');
+  if(!res.ok)throw Error('Could not calculate route. Please try again.');
+  const out=await res.json();if(out.code!=='Ok'||!out.routes?.length)throw Error('No driving route found for these locations.');
+  const km=out.routes[0].distance/1000;routePoints=pts;$('dpKm').value=km.toFixed(1);
+  initRouteMap();routeLayer.clearLayers();
+  const latlngs=out.routes[0].geometry.coordinates.map(c=>[c[1],c[0]]);
+  L.polyline(latlngs,{color:'#d71920',weight:5}).addTo(routeLayer);
+  pts.forEach((p,i)=>L.marker([p.lat,p.lon]).bindPopup((i+1)+'. '+esc(p.name)).addTo(routeLayer));
+  routeMap.fitBounds(L.latLngBounds(latlngs),{padding:[20,20]});
+  $('routeStatus').textContent='Estimated road distance: '+km.toFixed(1)+' km · '+pts.length+' stops. You can adjust the distance manually if needed.';
+  dailyEstimate();
+ }catch(e){$('routeStatus').textContent=e.message+' Check spelling and internet connection.'}
 }
-function clearSurveyForm(){document.querySelectorAll('.survey-day').forEach(el=>el.checked=false);['surveyArea','surveyDoctor','surveySpecialty','surveyFacility','surveyAddress','surveyPhone','surveyStart','surveyEnd','surveyBreakStart','surveyBreakEnd','surveySpecificStart','surveySpecificEnd','surveyLat','surveyLon','surveyNotes'].forEach(id=>$(id).value='')}
-function timeToMin(t){if(!t||!/^\d{2}:\d{2}$/.test(t))return null;let [h,m]=t.split(':').map(Number);return h*60+m}
-function safeText(v){return String(v??'').trim().toLowerCase()}
-function dayMatches(savedDays,date){
- if(!savedDays)return false;
- const names=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
- const aliases={sunday:['sun','sunday'],monday:['mon','monday'],tuesday:['tue','tues','tuesday'],wednesday:['wed','wednesday'],thursday:['thu','thur','thurs','thursday'],friday:['fri','friday'],saturday:['sat','saturday']};
- const wanted=names[new Date(date+'T12:00:00').getDay()],raw=safeText(savedDays);
- const tokens=raw.split(/[,;|/]+/).map(v=>v.trim()).filter(Boolean);
- if(tokens.some(token=>aliases[wanted].includes(token)))return true;
- if(aliases[wanted].some(a=>new RegExp('(^|[^a-z])'+a+'([^a-z]|$)').test(raw)))return true;
- const ranges=raw.match(/\b(sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)\s*[-–]\s*(sun|mon|tue|tues|wed|thu|thur|thurs|fri|sat)\b/g)||[];
- const order=['sun','mon','tue','wed','thu','fri','sat'];
- const short={sunday:'sun',monday:'mon',tuesday:'tue',wednesday:'wed',thursday:'thu',friday:'fri',saturday:'sat'}[wanted];
- for(const r of ranges){let [a,b]=r.split(/\s*[-–]\s*/);a=a.slice(0,3);b=b.slice(0,3);let i=order.indexOf(a),j=order.indexOf(b),k=order.indexOf(short);if(i>=0&&j>=0&&(i<=j?(k>=i&&k<=j):(k>=i||k<=j)))return true}
- return false;
+function openGoogleMapsRoute(){
+ const names=routeNames();if(names.length<2){alert('Add at least two route locations first.');return}
+ const origin=encodeURIComponent(names[0]),destination=encodeURIComponent(names[names.length-1]),waypoints=names.slice(1,-1).map(encodeURIComponent).join('%7C');
+ let url='https://www.google.com/maps/dir/?api=1&origin='+origin+'&destination='+destination+'&travelmode=driving';
+ if(waypoints)url+='&waypoints='+waypoints;
+ window.open(url,'_blank','noopener');
 }
-function inTimeRange(at,start,end){let st=timeToMin(start),en=timeToMin(end);if(at===null||st===null||en===null)return false;return st<=en?(at>=st&&at<=en):(at>=st||at<=en)}
-function isAvailableAt(x,t,date){
- if(!date||!x.days||!x.start||!x.end||!dayMatches(x.days,date))return false;
- const at=timeToMin(t);if(at===null)return false;
- // Specific visiting hours, when supplied as a complete range, narrow the regular consultation hours.
- const hasSpecific=timeToMin(x.specificStart)!==null&&timeToMin(x.specificEnd)!==null;
- const start=hasSpecific?x.specificStart:x.start,end=hasSpecific?x.specificEnd:x.end;
- if(!inTimeRange(at,start,end))return false;
- const bs=timeToMin(x.breakStart),be=timeToMin(x.breakEnd);
- if(bs!==null&&be!==null){const onBreak=bs<=be?(at>=bs&&at<be):(at>=bs||at<be);if(onBreak)return false}
- return true;
+function saveDailyPlan(){
+ let date=$('dpDate').value,names=routeNames(),start=names[0]||'',route=names.join(' → '),km=Number($('dpKm').value),mileage=Number($('dpMileage').value),price=Number($('dpFuelPrice').value);
+ if(!date||names.length<2||km<=0||mileage<=0||price<=0){alert('Please add at least two route locations and enter distance, vehicle mileage and petrol price.');return}
+ let e=dailyEstimate(), planId=Date.now()+Math.random();
+ let fuel=Number(e.fuel.toFixed(2)),food=Number($('dpFood').value)||0,toll=Number($('dpToll').value)||0,other=Number($('dpOther').value)||0;
+ let linked=[];
+ // Daily Work costs are also saved as ordinary expense transactions, so all
+ // dashboard totals, category breakdowns and monthly reports stay in sync.
+ const addDailyExpense=(amount,category,label)=>{
+   if(amount>0){let tx={id:Date.now()+Math.random(),type:'expense',group:'Daily Work',desc:'Daily Work - '+label,category,amount,date,notes:'Automatically added from MR Daily Work Planner',dailyPlanId:planId};data.transactions.push(tx);linked.push(tx.id);}
+ };
+ addDailyExpense(fuel,'Petrol / Fuel','Petrol');
+ addDailyExpense(food,'Food & Dining','Food');
+ addDailyExpense(toll,'Parking / Toll','Parking / Toll');
+ addDailyExpense(other,'Other','Other daily expense');
+ data.dailyPlans.push({id:planId,linkedExpenseIds:linked,date,start,route,stops:names,km,mileage,price,food,toll,other,litres:e.litres,fuel,total:e.total,actualKm:$('dpActualKm').value===''?null:Number($('dpActualKm').value),actualTotal:$('dpActualTotal').value===''?null:Number($('dpActualTotal').value),notes:$('dpNotes').value.trim()});
+ save();renderDailyPlans();alert('Daily work saved. Its petrol, food, parking/toll and other costs have also been added to Expense Management automatically.');}
+function deleteDailyPlan(id){if(confirm('Delete this daily plan and its linked expense entries?')){let plan=data.dailyPlans.find(p=>String(p.id)===String(id));if(plan?.linkedExpenseIds?.length){let ids=new Set(plan.linkedExpenseIds.map(String));data.transactions=data.transactions.filter(t=>!ids.has(String(t.id)));}data.dailyPlans=data.dailyPlans.filter(p=>String(p.id)!==String(id));save();renderDailyPlans()}}
+function renderDailyPlans(){
+ if(!$('dailyPlansList'))return;
+ let all=(data.dailyPlans||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)),month=$('month').value,dateFilter=$('dailyDateFilter')?.value||'';
+ let monthPlans=all.filter(p=>p.date.startsWith(month)),plans=dateFilter?all.filter(p=>p.date===dateFilter):monthPlans;
+ $('dailyCount').textContent=monthPlans.length;
+ $('dailyKmTotal').textContent=monthPlans.reduce((sum,p)=>sum+Number(p.actualKm??p.km??0),0).toLocaleString('en-IN',{maximumFractionDigits:1})+' km';
+ $('dailyCostTotal').textContent=money(monthPlans.reduce((sum,p)=>sum+Number(p.actualTotal??p.total??0),0));
+ $('dailyPlansList').innerHTML=plans.length?plans.map(p=>`<div class="rowline" style="align-items:flex-start"><div style="flex:1"><b>${p.date} · ${esc(p.start)}</b><div class="muted">${esc(p.route)}</div><small class="muted">Planned distance: ${p.km} km · Actual: ${p.actualKm==null?'Not entered':p.actualKm+' km'} · Fuel: ${Number(p.litres||0).toFixed(2)} L</small><div><b class="negative">${p.actualTotal==null?'Estimated':'Actual'} expense: ${money(p.actualTotal??p.total)}</b> <span class="muted">(Fuel ${money(p.fuel)}, Food ${money(p.food)}, Toll/Parking ${money(p.toll)}, Other ${money(p.other)})</span></div>${p.notes?`<small class="muted">Note: ${esc(p.notes)}</small>`:''}<div><a href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent((p.stops||[p.start])[0])}&destination=${encodeURIComponent((p.stops||[p.start]).slice(-1)[0])}&waypoints=${encodeURIComponent((p.stops||[]).slice(1,-1).join('|'))}&travelmode=driving" target="_blank" rel="noopener">Open saved route in Google Maps ↗</a></div></div><button class="pill" onclick="deleteDailyPlan(${p.id})">Delete</button></div>`).join(''):'<div class="empty">No daily travel records found for this selection.</div>';
 }
-function doctorResultCard(x){
- const timing=(x.start&&x.end)?x.start+'–'+x.end:'Hours not entered';
- const specific=(x.specificStart||x.specificEnd)?` · Specific ${x.specificStart||'—'}–${x.specificEnd||'—'}`:'';
- const map=surveyMapUrl(x);
- return `<div class="doctor-result"><div class="doctor-result-head"><div style="min-width:0;flex:1"><div class="doctor-result-title">${esc(x.doctor||'Doctor name not entered')}</div><div class="muted">${esc(x.specialty||'Specialty not entered')} · ${esc(x.facility||'Clinic / hospital not entered')}</div></div><span class="available-tag">AVAILABLE</span></div><div class="muted">${esc(x.area||'')} ${x.address?'· '+esc(x.address):''}</div><div class="muted">Working: ${esc(timing)}${specific}${x.breakStart&&x.breakEnd?' · Break '+esc(x.breakStart)+'–'+esc(x.breakEnd):''}</div><div class="muted">Days: ${esc(x.days||'Not specified')}${x.phone?' · Phone: '+esc(x.phone):''}</div><div class="actions"><a target="_blank" rel="noopener" href="${map}">Map</a>${x.lat&&x.lon?`<button class="secondary" onclick="navigateToSurveyLocation('${x.id}')">Directions</button>`:''}<button class="primary" onclick="addSurveyToToday('${x.id}')">Add to today's plan</button></div></div>`;
-}
-let lastAvailableDoctorResults=[];
-function setDoctorSearchNow(runSearch=false){if(!$('surveyCheckDate'))return;let d=new Date();$('surveyCheckDate').value=today();$('surveyCheckTime').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(runSearch)searchAvailableDoctors()}
-function searchAvailableDoctors(){
- const q=safeText($('surveySearchArea').value),date=$('surveyCheckDate').value||today(),t=$('surveyCheckTime').value;
- if(!date||!t){alert('Select a date and time to check availability.');return}
- const terms=q.split(/\s+/).filter(Boolean);
- const matches=data.surveyEntries.filter(x=>{if(!terms.length)return true;const hay=[x.area,x.address,x.facility,x.doctor,x.specialty].map(safeText).join(' ');return terms.every(term=>hay.includes(term))});
- const available=matches.filter(x=>isAvailableAt(x,t,date));lastAvailableDoctorResults=available.slice();$('surveyResults').dataset.searched='1';
- $('surveyResults').innerHTML=`<p><b>${available.length}</b> available · ${matches.length} matching saved records · ${esc(date)} at ${esc(t)}</p>`+
- (available.length?`<div class="actions"><button class="primary" onclick="addAvailableToToday()">Add all available to today's plan</button></div>`+available.map(doctorResultCard).join(''):'<div class="empty">ഈ തീയതിയിലും സമയത്തും ലഭ്യമായ ഡോക്ടർമാരെ കണ്ടെത്തിയില്ല. ഏരിയ / സമയം മാറ്റി വീണ്ടും Search ചെയ്യുക. Working hours, days എന്നിവ സേവ് ചെയ്തിട്ടുണ്ടെന്ന് ഉറപ്പാക്കുക.</div>');
-}
-function showAllSurveyEntries(){/* Search results are intentionally kept in the separate Search for Doctors section. */}
-function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
-function downloadCsv(filename,rows){const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-function doctorCsvRows(list){return [['Doctor','Specialty','Hospital / Clinic','Area','Address','Phone','Consultation Days','From','Until','Break From','Break Until','Specific From','Specific Until','Latitude','Longitude','Google Maps','Notes'],...list.map(x=>[x.doctor,x.specialty,x.facility,x.area,x.address,x.phone,x.days,x.start,x.end,x.breakStart,x.breakEnd,x.specificStart,x.specificEnd,x.lat,x.lon,surveyMapUrl(x),x.notes])]}
-function downloadDoctorDirectory(){if(!data.surveyEntries.length){alert('No saved doctor / clinic records to download.');return}downloadCsv('doctor-clinic-directory-'+today()+'.csv',doctorCsvRows(data.surveyEntries))}
-function downloadAvailableDoctors(){if(!lastAvailableDoctorResults.length){alert('ആദ്യം Search for Doctors സെക്ഷനിൽ Search ചെയ്ത് Available Results കണ്ടെത്തുക.');return}downloadCsv('available-doctors-'+($('surveyCheckDate').value||today())+'-'+($('surveyCheckTime').value||'time').replace(':','-')+'.csv',doctorCsvRows(lastAvailableDoctorResults))}
-function addAvailableToToday(){
- let area=safeText($('surveySearchArea').value),t=$('surveyCheckTime').value,date=$('surveyCheckDate').value||today();
- let matches=data.surveyEntries.filter(x=>!area||[x.area,x.address,x.facility,x.doctor,x.specialty].map(safeText).join(' ').includes(area));
- let available=matches.filter(x=>isAvailableAt(x,t,date));
- if(!available.length){alert('No available doctors to add.');return}
- $('visitPlanDate').value=date;$('workDate').value=date;
- let plan=getTodayVisitPlan(date),added=0;
- available.forEach(x=>{
-  if(plan.visits.some(v=>String(v.surveyId)===String(x.id)))return;
-  plan.visits.push({surveyId:x.id,doctor:x.doctor,facility:x.facility,area:x.area,address:x.address,specialty:x.specialty,phone:x.phone,start:x.start,end:x.end,days:x.days,otherHours:x.otherHours,specificStart:x.specificStart,specificEnd:x.specificEnd,lat:x.lat,lon:x.lon});
-  let destination=x.address||[x.facility,x.area].filter(Boolean).join(', ')||x.area;
-  if(destination&&!stopNames().some(n=>n.toLowerCase()===destination.toLowerCase()))addStop(destination);
-  added++;
- });
- persist();renderTodayVisits();
- document.querySelector('[data-tab="daily"]').click();
- $('whatsappStatus').textContent=`${added} available doctor/clinic visit(s) added to the daily plan.`;
-}
-function deleteSurveyEntry(id){if(!confirm('Delete this doctor / clinic record?'))return;data.surveyEntries=data.surveyEntries.filter(x=>String(x.id)!==String(id));persist();renderSurveyDirectory();if($('doctorSearch')&&!$('doctorSearch').classList.contains('hidden'))searchAvailableDoctors()}
-function getTodayVisitPlan(date){let p=data.dailyVisitPlans.find(x=>x.date===date);if(!p){p={date,visits:[]};data.dailyVisitPlans.push(p)}return p}
-function addSurveyToToday(id){
- let x=data.surveyEntries.find(a=>String(a.id)===String(id));if(!x)return;
- let date=$('visitPlanDate').value||$('workDate').value||today();$('workDate').value=date;let p=getTodayVisitPlan(date);
- if(p.visits.some(v=>String(v.surveyId)===String(id))){alert('This doctor / clinic is already in today’s visit list.');return}
- p.visits.push({surveyId:x.id,doctor:x.doctor,facility:x.facility,area:x.area,address:x.address,specialty:x.specialty,phone:x.phone,start:x.start,end:x.end,otherHours:x.otherHours,specificStart:x.specificStart,specificEnd:x.specificEnd,lat:x.lat,lon:x.lon});
- // Add this clinic/hospital as a route stop as well.
- let routeInputs=[...document.querySelectorAll('.stop-input')];
- if(routeInputs.length>=2&&['Starting point','Next location'].includes(routeInputs[0].value.trim())){$('stops').innerHTML='';}
- let destination=x.address||[x.facility,x.area].filter(Boolean).join(', ')||x.area;
- let already=stopNames().some(n=>n.toLowerCase()===destination.toLowerCase());
- if(destination&&!already)addStop(destination);
- persist();renderTodayVisits();document.querySelector('[data-tab="daily"]').click();
-}
-function renderTodayVisits(){
- if(!$('todayVisitList'))return;
- let date=$('visitPlanDate')?.value||$('workDate').value||today(),p=data.dailyVisitPlans.find(x=>x.date===date),visits=p?.visits||[];
- $('todayVisitList').innerHTML=visits.length?visits.map((v,i)=>`<div class="row"><div style="flex:1"><b>${i+1}. ${esc(v.doctor||'Doctor')}</b> · ${esc(v.specialty||'')}<div class="muted">${esc(v.facility||'')} · ${esc(v.area||'')}</div><div class="muted">${esc(v.address||'')}${v.start&&v.end?' · '+esc(v.start)+'–'+esc(v.end):''}</div></div><button class="danger" onclick="removeTodayVisit('${date}','${v.surveyId}')">×</button></div>`).join(''):'<div class="empty">No visits added for this date. Add doctors from Doctor / Clinic Survey.</div>';
-}
-function removeTodayVisit(date,id){let p=data.dailyVisitPlans.find(x=>x.date===date);if(p)p.visits=p.visits.filter(v=>String(v.surveyId)!==String(id));persist();renderTodayVisits()}
-function clearTodayVisits(){let date=$('visitPlanDate').value||$('workDate').value||today();if(!confirm('Clear all visits for this date?'))return;let p=data.dailyVisitPlans.find(x=>x.date===date);if(p)p.visits=[];persist();renderTodayVisits()}
-function copyWhatsAppPlan(){
- let date=$('visitPlanDate').value||$('workDate').value||today(),p=data.dailyVisitPlans.find(x=>x.date===date),visits=p?.visits||[];
- if(!visits.length){alert('Add at least one doctor / clinic to today’s visit list.');return}
- let lines=[`DAILY WORK PLAN – ${date}`,`Reporting / group update: ${$('planSendTime').value||'09:00'}`,`Route & visit schedule:`];
- visits.forEach((v,i)=>{lines.push(`${i+1}. ${v.doctor||'Doctor'}${v.specialty?' ('+v.specialty+')':''}`);if(v.facility)lines.push(`   Hospital/Clinic: ${v.facility}`);if(v.area||v.address)lines.push(`   Location: ${[v.address,v.area].filter(Boolean).join(', ')}`);if(v.days)lines.push(`   Days: ${v.days}`);if(v.start&&v.end)lines.push(`   Consultation: ${v.start}–${v.end}`);if(v.specificStart||v.specificEnd)lines.push(`   Specific visit: ${v.specificStart||'—'}–${v.specificEnd||'—'}`);if(v.phone)lines.push(`   Booking: ${v.phone}`);lines.push(`   Map: ${surveyMapUrl(v)}`)});
- let text=lines.join('\n');
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>$('whatsappStatus').textContent='Copied. Open WhatsApp and paste the daily plan.').catch(()=>fallbackCopy(text))}
- else fallbackCopy(text);
-}
-function fallbackCopy(text){let t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');$('whatsappStatus').textContent='Copied. Open WhatsApp and paste the daily plan.'}catch(e){$('whatsappStatus').textContent='Copy failed. Please select and copy the generated text.'}t.remove()}
-$('visitPlanDate').value=today();$('visitPlanDate').addEventListener('change',()=>{$('workDate').value=$('visitPlanDate').value;renderTodayVisits()});$('workDate').addEventListener('change',()=>{$('visitPlanDate').value=$('workDate').value;renderTodayVisits()});setDoctorSearchNow(false);
-
-// Start route inputs with a clean, empty dataset; all previous app records were intentionally cleared.
-addStop('');addStop('');setDoctorSearchNow(false);render();updateCosts();renderSurveyDirectory();renderTodayVisits();
+$('dpDate').value=today();$('dailyDateFilter').addEventListener('change',renderDailyPlans);addRouteStop('Starting point');addRouteStop('Next location');dailyEstimate();renderDailyPlans();render();
 </script>
-</body>
-</html>
+</body></html>
